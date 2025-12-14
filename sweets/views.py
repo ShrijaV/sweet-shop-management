@@ -14,4 +14,13 @@ def sweet_list_create(request):
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data,status=201)
+        
+@api_view(['POST'])
+def purchase_sweet(request, id):
+    sweet = Sweet.objects.get(id=id)
+    qty = int(request.data["quantity"])
+    sweet.quantity -= qty
+    sweet.save()
+    return Response({"message": "Purchased"})
+
 
