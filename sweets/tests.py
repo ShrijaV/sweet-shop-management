@@ -12,3 +12,8 @@ class SweetTests(APITestCase):
         }
         response = self.client.post("/api/sweets/", data)
         self.assertEqual(response.status_code, 201)
+
+        def test_customer_can_view_sweets(self):
+            response = self.client.get("/api/sweets/")
+            self.assertEqual(response.status_code, 200)
+

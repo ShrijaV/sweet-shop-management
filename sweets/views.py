@@ -3,9 +3,15 @@ from rest_framework.response import Response
 from .models import Sweet
 from .serializers import SweetSerializer
 
-@api_view(['POST'])
+@api_view(['GET', 'POST'])
 def sweet_list_create(request):
-    serializer = SweetSerializer(data=request.data)
-    if serializer.is_valid():
-        serializer.save()
-        return Response(serializer.data, status=201)
+    if request.method == 'GET':
+        sweets = Sweet.objects.all()
+        serializer = SweetSerializer(sweets, many=True)
+        return Response(serializer.data)
+    if request.method == 'POST':
+        serializer = SweetSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data,status=201)
+
