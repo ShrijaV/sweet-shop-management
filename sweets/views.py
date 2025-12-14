@@ -23,4 +23,11 @@ def purchase_sweet(request, id):
     sweet.save()
     return Response({"message": "Purchased"})
 
+@api_view(['POST'])
+def restock_sweet(request, id):
+    sweet = Sweet.objects.get(id=id)
+    sweet.quantity += int(request.data["quantity"])
+    sweet.save()
+    return Response({"message": "Restocked"})
+
 

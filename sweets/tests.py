@@ -23,5 +23,12 @@ class SweetTests(APITestCase):
             response = self.client.post(f"/api/sweets/{sweet.id}/purchase/", {"quantity": 2})
             sweet.refresh_from_db()
             self.assertEqual(sweet.quantity, 8)
+        
+        def test_admin_can_restock(self):
+            sweet = Sweet.objects.create(name="Jalebi", price=15, quantity=5)
+            self.client.post(f"/api/sweets/{sweet.id}/restock/", {"quantity": 10})
+            sweet.refresh_from_db()
+            self.assertEqual(sweet.quantity, 15)
+
 
 
