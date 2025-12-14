@@ -30,5 +30,54 @@ class SweetTests(APITestCase):
             sweet.refresh_from_db()
             self.assertEqual(sweet.quantity, 15)
 
+        def test_admin_can_delete_sweet(self):
+            sweet = Sweet.objects.create(
+                name="Kaju Katli",
+                price=50,
+                quantity=10
+            )
+
+            response = self.client.delete(f"/api/sweets/{sweet.id}/")
+
+            self.assertEqual(response.status_code, 204)
+            self.assertEqual(Sweet.objects.count(), 0)
+
+        def test_admin_can_update_sweet_details(self):
+            sweet = Sweet.objects.create(
+                name="Rasgulla",
+                price=20,
+                quantity=30
+            )
+
+            updated_data = {
+                "name": "Rasgulla Special",
+                "price": 25,
+                "quantity": 40
+            }
+
+            response = self.client.put(
+                f"/api/sweets/{sweet.id}/",
+                updated_data,
+                format="json"
+            )
+
+            self.assertEqual(response.status_code, 200)
+
+            sweet.refresh_from_db()
+            self.assertEqual(sweet.name, "Rasgulla Special")
+            self.assertEqual(sweet.price, 25)
+            self.assertEqual(sweet.quantity, 40)
+
+        def test_search_sweet_by_name(self):
+            Sweet.objects.create(name="Kaju Katli", price=50, quantity=10)
+            Sweet.objects.create(name="Ladoo", price=30, quantity=20)
+
+            response = self.client.get("/api/sweets/search/?name=kaju")
+
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(len(response.data), 1)
+            self.assertEqual(response.data[0]["name"], "Kaju Katli")
+
+
 
 
